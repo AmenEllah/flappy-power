@@ -1,9 +1,8 @@
-# OS/editor junk
+node_modules
+dist
+dist-single
+test-results
+playwright-report
 .DS_Store
-Thumbs.db
-.vscode/
-.idea/
-
-# Logs/temp
 *.log
-.tmp/
+.vercel
