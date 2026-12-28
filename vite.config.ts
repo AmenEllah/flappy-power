@@ -12,6 +12,12 @@ const stripSourceOnly: Plugin = {
   transformIndexHtml: { order: 'pre', handler: (html) => html.replace(/\s*<!--source-only-->[\s\S]*?<!--\/source-only-->/, '') },
 };
 
+/** The one-file version has no other files to point at. */
+const dropLinks: Plugin = {
+  name: 'drop-links',
+  transformIndexHtml: { order: 'pre', handler: (html) => html.replace(/\s*<link rel="(manifest|icon|apple-touch-icon)"[^>]*>/g, '') },
+};
+
 /** Writes the service worker with the exact list of files in this build. */
 const offline: Plugin = {
   name: 'offline',
@@ -36,7 +42,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: './',
     publicDir: single ? false : 'public',
-    plugins: single ? [stripSourceOnly, viteSingleFile()] : [stripSourceOnly, offline],
+    plugins: single ? [stripSourceOnly, dropLinks, viteSingleFile()] : [stripSourceOnly, offline],
     build: { outDir: single ? 'dist-single' : 'dist', target: 'es2022', chunkSizeWarningLimit: 900 },
     test: { include: ['tests/**/*.test.ts'] },
   };

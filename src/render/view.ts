@@ -147,7 +147,7 @@ export class View {
       this.sun.shadow.map = null;
     }
     this.particles.density = t === 'high' ? 1 : t === 'medium' ? 0.75 : 0.5;
-    this.particles.setGlow(t === 'high' ? 1 : 0);
+    this.particles.setGlow(t === 'high' ? 1 : 0.3);
     this.composer?.dispose();
     this.composer = null;
     if (t === 'high') {

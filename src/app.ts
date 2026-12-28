@@ -517,7 +517,8 @@ export class App {
         break;
       case 'dash': this.teach('dash'); ui.hint(null); this.buzz(30); break;
       case 'bossIn':
-        ui.banner(BOSSES[e.stage % BOSSES.length]!.name, 'Dodge, charge up, dash');
+        ui.hint(null);
+        ui.banner(BOSSES[e.stage % BOSSES.length]!.name, sim.charged ? 'Dash into it!' : 'Dodge, charge up, dash');
         if (this.warmQueue.length) {
           const next = (e.stage + 1) % BIOMES.length;
           if (this.warmQueue.includes(next)) {
@@ -525,7 +526,10 @@ export class App {
             this.view.warm(next);
           }
         }
-        if (!taught.includes('boss')) ui.hint(sim.charged ? 'Dash into it!' : 'Grab the bolts', sim.charged ? (touch.matches ? 'Tap the bolt' : 'Press Shift') : 'They charge your dash');
+        break;
+      // The name has gone by now, so there is room to explain what to do.
+      case 'bossShoot':
+        if (!taught.includes('boss') && !sim.charged) ui.hint('Grab the bolts', 'They charge your dash');
         break;
       case 'bossHit': this.teach('boss'); this.freeze = 0.11; ui.flash(0.55); this.buzz([40, 30, 60]); break;
       case 'bossDown': pop(sim.dist + 60, sim.y - 60, `+${e.points}`, 'big'); ui.flash(0.35, '#ffe9a3'); this.milestones(); break;

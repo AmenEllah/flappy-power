@@ -43,5 +43,5 @@ A slow start, a delay between dying and flying again, unfair hits, or a phone th
   the run as a ghost.
 
 ## Deployment
-Vercel builds from `vercel.json`. GitHub Pages builds from a workflow (Pages source must be set to
-"GitHub Actions"). If Pages still serves the raw source, the page forwards to the Vercel site.
+Vercel builds from `vercel.json`. GitHub Pages serves the unbuilt
+source, so that page forwards to the Vercel site and brings the version 1 save along.

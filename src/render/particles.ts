@@ -159,9 +159,11 @@ export class Particles {
       fragmentShader: /* glsl */ `uniform sampler2D uMap; uniform float uGlow; varying vec4 vC; varying vec4 vD;
         void main(){ vec2 q = gl_PointCoord - 0.5; float s = sin(vD.z), c = cos(vD.z); q = mat2(c, -s, s, c) * q; if (max(abs(q.x), abs(q.y)) > 0.5) discard;
           vec2 cell = vec2(mod(vD.y, 4.0), floor(vD.y / 4.0)); float a = texture2D(uMap, (cell + q + 0.5) / vec2(4.0, ${ROWS}.0)).a * vC.a; if (a < 0.01) discard;
-          gl_FragColor = vec4(vC.rgb * a, a * (1.0 - vD.w * uGlow));
+          // Convert the colour first and fade it after; the other way round, overlapping particles burn out.
+          gl_FragColor = vec4(vC.rgb, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
+          gl_FragColor = vec4(gl_FragColor.rgb * a, a * (1.0 - vD.w * uGlow));
         }`,
     });
     this.points = new THREE.Points(g, this.mat);

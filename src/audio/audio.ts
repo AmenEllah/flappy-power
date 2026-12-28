@@ -95,8 +95,8 @@ export class Audio {
   setVolumes(music: number, sfx: number) {
     this.volumes = { music, sfx };
     if (!this.ctx) return;
-    this.music.gain.setTargetAtTime(music * 0.62, this.ctx.currentTime, 0.05);
-    this.sfx.gain.setTargetAtTime(sfx * 0.85, this.ctx.currentTime, 0.02);
+    this.music.gain.setTargetAtTime(music * 1.9, this.ctx.currentTime, 0.05);
+    this.sfx.gain.setTargetAtTime(sfx * 1.5, this.ctx.currentTime, 0.02);
   }
   setHidden(hidden: boolean) {
     this.hidden = hidden;
@@ -123,8 +123,8 @@ export class Audio {
     const g = this.music.gain;
     const t = this.ctx.currentTime;
     g.cancelScheduledValues(t);
-    g.setTargetAtTime(this.volumes.music * 0.62 * amount, t, 0.015);
-    g.setTargetAtTime(this.volumes.music * 0.62, t + time, 0.18);
+    g.setTargetAtTime(this.volumes.music * 1.9 * amount, t, 0.015);
+    g.setTargetAtTime(this.volumes.music * 1.9, t + time, 0.18);
   }
 
   // ---------------------------------------------------------------- instruments

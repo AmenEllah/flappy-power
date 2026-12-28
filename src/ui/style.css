@@ -80,7 +80,8 @@ h1, h2, h3, p { margin: 0; font-weight: inherit; font-size: inherit; }
 .boss { position: absolute; top: calc(118px + var(--t) + 3vh); left: 0; right: 0; display: grid; justify-items: center; gap: 6px; font-size: 24px; }
 .boss .hp { display: flex; gap: 4px; font-size: 26px; color: var(--coral); filter: drop-shadow(0 2px 0 var(--ink)); }
 .boss .hp .gone { color: #5950a0; }
-.banner { position: absolute; top: 30%; left: 0; right: 0; text-align: center; font-size: clamp(40px, 9vw, 72px); padding: 0 16px; opacity: 0; }
+/* Low on a tall screen, to the right on a wide one: never where the bird flies. */
+.banner { position: absolute; bottom: calc(128px + 8vh + var(--b)); left: 0; right: 0; text-align: center; font-size: clamp(40px, 9vw, 72px); padding: 0 16px; opacity: 0; }
 .banner small { display: block; font-size: 0.42em; margin-top: 0.45em; }
 .banner.show { animation: banner 2.3s both; }
 @keyframes banner { 0% { opacity: 0; transform: translateX(30%); } 14%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(-22%); } }
@@ -176,6 +177,7 @@ kbd { font: 400 15px/1 var(--display); background: var(--mist); border-radius: 8
 
 /* ---------- wide and short screens ---------- */
 @media (min-aspect-ratio: 85/100) {
+  .banner { bottom: auto; top: 34%; left: 38%; font-size: clamp(30px, 5.6vw, 72px); }
   .menu { grid-template-columns: 1.12fr 1fr; grid-template-rows: auto 1fr; }
   .menu .top { grid-column: 1 / -1; }
   .menu .head { grid-column: 2; grid-row: 2; align-self: start; justify-self: center; width: 100%; max-width: 460px; margin-top: clamp(0px, 7vh, 70px); }

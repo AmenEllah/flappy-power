@@ -60,7 +60,7 @@ export class Ui {
         <div class="mult sticker" hidden><span></span><div class="pips">${'<i></i>'.repeat(10)}</div></div>
         <div class="left"><span class="purse"></span><div class="fx"></div></div>
         <button class="key round pausebtn" data-act="pause" aria-label="Pause">${ICONS.pause}</button>
-        <div class="boss sticker" hidden><span></span><div class="hp"></div></div>
+        <div class="boss sticker" role="img" hidden><div class="hp"></div></div>
         <div class="hint sticker" hidden></div>
         <button class="dash" aria-label="Dash">${ICONS.bolt}<b>Dash</b></button>
       </section>
@@ -222,8 +222,8 @@ export class Ui {
       el.hidden = !sim.boss;
       this.$('.mult').style.visibility = sim.boss ? 'hidden' : '';
       if (sim.boss) {
-        el.firstElementChild!.textContent = bossName;
-        el.lastElementChild!.innerHTML = Array.from({ length: sim.boss.maxHp }, (_, i) => `<span class="${i < sim.boss!.hp ? '' : 'gone'}">${ICONS.heart}</span>`).join('');
+        el.setAttribute('aria-label', `${bossName}, ${sim.boss.hp} of ${sim.boss.maxHp} hits left`);
+        el.firstElementChild!.innerHTML = Array.from({ length: sim.boss.maxHp }, (_, i) => `<span class="${i < sim.boss!.hp ? '' : 'gone'}">${ICONS.heart}</span>`).join('');
       }
       h.boss = b;
     }
@@ -344,7 +344,7 @@ export class Ui {
       sub = mode.kind === 'daily' ? 'Today’s best run' : DIFFICULTIES[sim.difficulty].label;
     } else if (mode.kind === 'daily') sub = `Today’s best ${r.best}`;
     const news = [
-      ...r.birds.map((b) => `New bird: ${b.name}`),
+      ...(r.birds.length ? [`New bird${r.birds.length > 1 ? 's' : ''}: ${r.birds.map((b) => b.name).join(', ')}`] : []),
       ...r.achievements.map((a) => a.name),
     ];
     const bonus = r.missions.reduce((n, m) => n + m.reward, 0) + r.achievements.reduce((n, a) => n + a.coins, 0);
@@ -359,7 +359,7 @@ export class Ui {
       <div class="result">${ribbon ? `<div class="ribbon">${ribbon}</div>` : ''}
         <div class="big">${r.score}</div><p class="sub">${sub}</p>
         <div class="earned">${coins(r.coins)}${bonus ? `<span>+ ${coins(bonus)} bonus</span>` : ''}</div>
-        ${news.length ? `<p class="sub">${news.slice(0, 3).join('<br>')}</p>` : ''}
+        ${news.length ? `<p class="sub">${news.slice(0, 2).join('<br>')}</p>` : ''}
         <div class="card goals">${goals.join('')}</div></div>
       <div class="stack">
         ${key('retry', 'Fly again', 'go', '')}
