@@ -12,21 +12,23 @@ export interface Skin {
   wing: string;
   beak: string;
   glow: string;
+  /** What this bird leaves behind it in the air. Drawn in render/signature.ts. */
+  effect: string;
 }
 /** The first eight keep their order from version 1, where saves stored an index. */
 export const SKINS: Skin[] = [
-  { id: 'sunny', name: 'Sunny', unlock: { score: 0 }, feature: 'chick', body: '#ffc71f', belly: '#fff1b8', wing: '#ff9f0f', beak: '#ff6a2b', glow: '#ffe27a' },
-  { id: 'bubble', name: 'Bubble', unlock: { score: 10 }, feature: 'crest', body: '#2fb4ff', belly: '#d9f4ff', wing: '#0b7fe0', beak: '#ffb829', glow: '#9adfff' },
-  { id: 'mint', name: 'Mint', unlock: { score: 20 }, feature: 'parrot', body: '#33cf7a', belly: '#e2ffd0', wing: '#0f9e6d', beak: '#ff5a5f', glow: '#a6ffcb' },
-  { id: 'rose', name: 'Rose', unlock: { score: 30 }, feature: 'bow', body: '#ff6f91', belly: '#ffe0e8', wing: '#e8336d', beak: '#ffa62b', glow: '#ffb8cb' },
-  { id: 'violet', name: 'Violet', unlock: { score: 40 }, feature: 'owl', body: '#8f6bf2', belly: '#e9dfff', wing: '#6438d6', beak: '#ffc021', glow: '#cdbaff' },
-  { id: 'cyber', name: 'Cyber', unlock: { score: 50 }, feature: 'robot', body: '#d7e2ee', belly: '#8ea3b8', wing: '#24d0ea', beak: '#3a4a60', glow: '#5df0ff' },
-  { id: 'lava', name: 'Lava', unlock: { score: 60 }, feature: 'phoenix', body: '#ff5a1f', belly: '#ffd36b', wing: '#d3201f', beak: '#ffd21f', glow: '#ff9a4d' },
-  { id: 'ghost', name: 'Ghost', unlock: { score: 70 }, feature: 'spirit', body: '#e8f0ff', belly: '#ffffff', wing: '#b9c9ea', beak: '#7da2ff', glow: '#dbe7ff' },
-  { id: 'waddle', name: 'Waddle', unlock: { coins: 250 }, feature: 'penguin', body: '#27324f', belly: '#ffffff', wing: '#1a2238', beak: '#ff9a1f', glow: '#a9c4ff' },
-  { id: 'tango', name: 'Tango', unlock: { coins: 500 }, feature: 'toucan', body: '#23262e', belly: '#fff3c9', wing: '#15171d', beak: '#ff8a00', glow: '#ffd08a' },
-  { id: 'cubey', name: 'Cubey', unlock: { coins: 900 }, feature: 'cube', body: '#ff5fb0', belly: '#ffd9ee', wing: '#c93a86', beak: '#ffd21f', glow: '#ff9fd0' },
-  { id: 'midas', name: 'Midas', unlock: { coins: 2000 }, feature: 'gold', body: '#f5b52a', belly: '#ffe9a3', wing: '#d08d10', beak: '#fff0b0', glow: '#ffe27a' },
+  { id: 'sunny', name: 'Sunny', unlock: { score: 0 }, feature: 'chick', body: '#ffc71f', belly: '#fff1b8', wing: '#ff9f0f', beak: '#ff6a2b', glow: '#ffe27a', effect: 'Sunbeams' },
+  { id: 'bubble', name: 'Bubble', unlock: { score: 10 }, feature: 'crest', body: '#2fb4ff', belly: '#d9f4ff', wing: '#0b7fe0', beak: '#ffb829', glow: '#9adfff', effect: 'Splashes' },
+  { id: 'mint', name: 'Mint', unlock: { score: 20 }, feature: 'parrot', body: '#33cf7a', belly: '#e2ffd0', wing: '#0f9e6d', beak: '#ff5a5f', glow: '#a6ffcb', effect: 'Leaves' },
+  { id: 'rose', name: 'Rose', unlock: { score: 30 }, feature: 'bow', body: '#ff6f91', belly: '#ffe0e8', wing: '#e8336d', beak: '#ffa62b', glow: '#ffb8cb', effect: 'Petals' },
+  { id: 'violet', name: 'Violet', unlock: { score: 40 }, feature: 'owl', body: '#8f6bf2', belly: '#e9dfff', wing: '#6438d6', beak: '#ffc021', glow: '#cdbaff', effect: 'Stardust' },
+  { id: 'cyber', name: 'Cyber', unlock: { score: 50 }, feature: 'robot', body: '#d7e2ee', belly: '#8ea3b8', wing: '#24d0ea', beak: '#3a4a60', glow: '#5df0ff', effect: 'Lasers' },
+  { id: 'lava', name: 'Lava', unlock: { score: 60 }, feature: 'phoenix', body: '#ff5a1f', belly: '#ffd36b', wing: '#d3201f', beak: '#ffd21f', glow: '#ff9a4d', effect: 'Flames' },
+  { id: 'ghost', name: 'Ghost', unlock: { score: 70 }, feature: 'spirit', body: '#e8f0ff', belly: '#ffffff', wing: '#b9c9ea', beak: '#7da2ff', glow: '#dbe7ff', effect: 'Spirits' },
+  { id: 'waddle', name: 'Waddle', unlock: { coins: 250 }, feature: 'penguin', body: '#27324f', belly: '#ffffff', wing: '#1a2238', beak: '#ff9a1f', glow: '#a9c4ff', effect: 'Snowflakes' },
+  { id: 'tango', name: 'Tango', unlock: { coins: 500 }, feature: 'toucan', body: '#23262e', belly: '#fff3c9', wing: '#15171d', beak: '#ff8a00', glow: '#ffd08a', effect: 'Music' },
+  { id: 'cubey', name: 'Cubey', unlock: { coins: 900 }, feature: 'cube', body: '#ff5fb0', belly: '#ffd9ee', wing: '#c93a86', beak: '#ffd21f', glow: '#ff9fd0', effect: 'Blocks' },
+  { id: 'midas', name: 'Midas', unlock: { coins: 2000 }, feature: 'gold', body: '#f5b52a', belly: '#ffe9a3', wing: '#d08d10', beak: '#fff0b0', glow: '#ffe27a', effect: 'Gold coins' },
 ];
 
 export type HatId = 'none' | 'party' | 'beanie' | 'cap' | 'propeller' | 'headphones' | 'wizard' | 'crown' | 'halo';
@@ -56,8 +58,8 @@ export const TRAILS: { id: TrailId; name: string; coins: number; swatch: string 
 export type UpgradeId = 'duration' | 'dash' | 'pull' | 'charge';
 export const UPGRADES: { id: UpgradeId; name: string; blurb: (level: number) => string }[] = [
   { id: 'duration', name: 'Longer power-ups', blurb: (l) => `Power-ups last ${l * 12}% longer` },
-  { id: 'dash', name: 'Longer dash', blurb: (l) => `Dash lasts ${Math.round((l * 5 * 1000) / 60) / 1000} s longer` },
-  { id: 'pull', name: 'Coin pull', blurb: (l) => (l ? `Coins drift to you from ${l} step${l > 1 ? 's' : ''} away` : 'Coins drift towards you') },
+  { id: 'dash', name: 'Longer dash', blurb: (l) => `Dash lasts ${Math.round((l * 5 * 100) / 45)}% longer` },
+  { id: 'pull', name: 'Coin pull', blurb: (l) => `Pulls in coins, reach ${l} of 5` },
   { id: 'charge', name: 'Head start', blurb: (l) => `Start each run with ${l * 15}% power` },
 ];
 export const upgradeCost = (level: number) => [80, 180, 350, 600, 1000][level] ?? Infinity;

@@ -143,12 +143,25 @@ export function migrateV1(get: (k: string) => string | null): Save | null {
   return s;
 }
 
+/** Players sent here from the old address bring their version 1 save in the link (see index.html). */
+export function carriedSave(hash: string): Record<string, string> | null {
+  if (!hash.startsWith('#v1=')) return null;
+  try {
+    const o = JSON.parse(decodeURIComponent(hash.slice(4)));
+    return o && typeof o === 'object' ? o : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Storage can be blocked (private windows, embedded frames). The game then runs without saving. */
 export function loadSave(): Save {
   try {
     const text = localStorage.getItem(SAVE_KEY);
     if (text) return repair(JSON.parse(text));
-    const old = migrateV1((k) => localStorage.getItem(k));
+    const carried = carriedSave(location.hash);
+    if (carried) history.replaceState(null, '', location.pathname + location.search);
+    const old = migrateV1((k) => localStorage.getItem(k) ?? carried?.[k] ?? null);
     if (old) return old;
   } catch {
     /* fall through to a new save */

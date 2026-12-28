@@ -340,6 +340,7 @@ export function portraits(list: { key: string; skin: Skin; hat: HatId }[], size 
   scene.add(sun);
   const cam = new THREE.PerspectiveCamera(24, 1, 0.1, 30);
   cam.position.set(0.02, 0.09, 3.6);
+  const done: BirdModel[] = [];
   for (const it of list) {
     const b = new BirdModel(it.skin, it.hat);
     b.root.position.set(-0.02, it.hat === 'none' || it.hat === 'headphones' ? 0 : -0.13, 0);
@@ -347,8 +348,11 @@ export function portraits(list: { key: string; skin: Skin; hat: HatId }[], size 
     scene.add(b.root);
     r.render(scene, cam);
     out.set(it.key, r.domElement.toDataURL('image/png'));
-    b.dispose();
+    scene.remove(b.root);
+    done.push(b);
   }
+  // Kept until the end: disposing each one would make the next compile the same shaders again.
+  for (const b of done) b.dispose();
   r.dispose();
   r.forceContextLoss();
   return out;

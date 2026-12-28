@@ -13,7 +13,8 @@ import { BirdModel } from './bird';
 import { BossModel } from './boss';
 import { Coins, Gates, Hazards, Orbs } from './items';
 import { ball, box, damp, faceted, lit, merge, part, toY, tube, U } from './kit';
-import { Debris, Particles, Shape } from './particles';
+import { type Burst, Debris, Particles, Shape } from './particles';
+import { type Signature, signatureOf } from './signature';
 import { Blend, Clouds, type Frame, Ground, Scenery, Sky } from './stage';
 import { WORLDS } from './worlds';
 
@@ -25,6 +26,8 @@ export interface FrameInput {
   y: number;
   lunge: number;
   dt: number;
+  /** Extra scenery movement this frame while the course itself stands still. */
+  drift: number;
   menu: boolean;
   ghost: { sim: Sim; dist: number; y: number } | null;
 }
@@ -62,6 +65,9 @@ export class View {
   private readonly debris = new Debris(faceted(new THREE.DodecahedronGeometry(0.6, 0)));
   private bird: BirdModel;
   private skin: Skin = SKINS[0]!;
+  private signature: Signature = signatureOf('sunny');
+  /** Signatures are written at bird scale, then enlarged to read from the play camera. */
+  private readonly emit = (b: Burst) => this.particles.emit({ ...b, size: b.size! * 1.6, life: b.life! * 1.45 });
   private hat: HatId = 'none';
   private trail: TrailId = 'none';
   private readonly ghost: BirdModel;
@@ -141,6 +147,7 @@ export class View {
       this.sun.shadow.map = null;
     }
     this.particles.density = t === 'high' ? 1 : t === 'medium' ? 0.75 : 0.5;
+    this.particles.setGlow(t === 'high' ? 1 : 0);
     this.composer?.dispose();
     this.composer = null;
     if (t === 'high') {
@@ -159,6 +166,7 @@ export class View {
     this.trail = trail;
     if (skin === this.skin && hat === this.hat) return;
     this.skin = skin;
+    this.signature = signatureOf(skin.id);
     this.hat = hat;
     this.bird.dispose();
     this.bird = new BirdModel(skin, hat);
@@ -223,7 +231,7 @@ export class View {
     switch (e.type) {
       case 'flap':
         this.flap = 1;
-        P.emit({ x: -0.35, y: by - 0.3, n: 3, color: ['#ffffff', this.skin.glow], shape: Shape.Smoke, power: 1, vy: -1.6, vx: -1, life: 0.35, size: 0.35 });
+        this.signature.flap(this.emit, 0, by);
         break;
       case 'gate':
         P.emit({ x: rel(e.x), y: toY(e.y), n: 6, color: ['#ffffff', '#ffe36b'], shape: Shape.Star, power: 3, life: 0.5, size: 0.22 });
@@ -249,7 +257,7 @@ export class View {
         break;
       case 'dash':
         this.shake(0.25);
-        P.emit({ x: -0.2, y: by, n: 26, color: ['#ffffff', '#ffd21f', '#ff7a1f'], shape: Shape.Spark, power: 7, vx: -8, life: 0.5, size: 0.5, add: 0.9 });
+        P.emit({ x: -0.2, y: by, n: 26, color: this.signature.dash, shape: Shape.Spark, power: 7, vx: -8, life: 0.5, size: 0.5, add: 0.9 });
         P.emit({ x: 0, y: by, n: 1, color: '#ffffff', shape: Shape.Ring, life: 0.45, size: 1.2, grow: 4 });
         break;
       case 'smash': {
@@ -348,8 +356,9 @@ export class View {
     const { sim, dt } = input;
     this.time += dt;
     const time = this.time;
+    this.scrollBase += input.drift;
     const scroll = this.scrollBase + input.dist;
-    const moved = (input.dist - this.lastDist) * U;
+    const moved = (input.dist - this.lastDist + input.drift) * U;
     this.lastDist = input.dist;
 
     const dash = sim.phase === 'play' && (sim.dashing || sim.lunge > 0);
@@ -484,10 +493,11 @@ export class View {
       const P = this.particles;
       const at = { x: x - 0.45, y: y - 0.05, z: -0.15 };
       if (dash) {
-        P.emit({ ...at, n: 2, color: ['#fff3b0', '#ffc21a', '#ff7a1f'], shape: Shape.Spark, power: 1.6, vx: -5, life: 0.35, size: 0.95, add: 0.9, spread: 0.3 });
+        P.emit({ ...at, n: 2, color: this.signature.dash, shape: Shape.Spark, power: 1.6, vx: -5, life: 0.35, size: 0.95, add: 0.9, spread: 0.3 });
         continue;
       }
       if (sim.active.magnet > 0 && Math.random() < 0.16) P.emit({ x, y, n: 1, color: '#f062d8', shape: Shape.Ring, life: 0.5, size: 2.6, grow: -0.75, world: false });
+      this.signature.fly(this.emit, x, y, this.time - this.trailT);
       const r = Math.random();
       switch (this.trail) {
         case 'feathers': if (r < 0.14) P.emit({ ...at, color: ['#ffffff', this.skin.body, this.skin.glow], shape: Shape.Feather, power: 0.7, gravity: 1.6, life: 1.3, size: 0.3 }); break;

@@ -1,12 +1,16 @@
 import * as THREE from 'three';
 
-export const enum Shape { Dot, Star, Feather, Heart, Bubble, Spark, Smoke, Ring }
+export const enum Shape { Dot, Star, Feather, Heart, Bubble, Spark, Smoke, Ring, Leaf, Petal, Flake, Note, Square, Bolt, Moon, Coin, Drop, Block, Spirit, Glint }
+
+const ROWS = 5;
+/** Shapes that spin as they fly. */
+const TUMBLES = new Set<Shape>([Shape.Star, Shape.Feather, Shape.Leaf, Shape.Petal, Shape.Flake, Shape.Block]);
 
 function atlas(): THREE.CanvasTexture {
   const S = 64;
   const c = document.createElement('canvas');
   c.width = S * 4;
-  c.height = S * 2;
+  c.height = S * ROWS;
   const x = c.getContext('2d')!;
   const at = (i: number, f: () => void) => {
     x.save();
@@ -51,6 +55,57 @@ function atlas(): THREE.CanvasTexture {
   at(Shape.Spark, () => soft(30));
   at(Shape.Smoke, () => { x.globalAlpha = 0.6; soft(31); });
   at(Shape.Ring, () => { x.lineWidth = 5; x.beginPath(); x.arc(0, 0, 26, 0, 7); x.stroke(); });
+  const cut = (f: () => void) => { x.globalCompositeOperation = 'destination-out'; f(); x.globalCompositeOperation = 'source-over'; };
+  at(Shape.Leaf, () => {
+    x.beginPath(); x.moveTo(0, -27); x.quadraticCurveTo(22, -8, 0, 22); x.quadraticCurveTo(-22, -8, 0, -27); x.fill();
+    x.fillRect(-1.5, 18, 3, 11);
+    cut(() => x.fillRect(-1, -16, 2, 32));
+  });
+  at(Shape.Petal, () => {
+    x.beginPath(); x.moveTo(0, 25); x.bezierCurveTo(-30, 4, -18, -28, -4, -22); x.lineTo(0, -15); x.lineTo(4, -22); x.bezierCurveTo(18, -28, 30, 4, 0, 25); x.fill();
+  });
+  at(Shape.Flake, () => {
+    x.lineWidth = 5; x.lineCap = 'round';
+    for (let i = 0; i < 6; i++) {
+      x.rotate(Math.PI / 3);
+      x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -26); x.moveTo(-8, -23); x.lineTo(0, -15); x.lineTo(8, -23); x.stroke();
+    }
+  });
+  at(Shape.Note, () => {
+    x.beginPath(); x.ellipse(-7, 17, 11, 8, -0.4, 0, 7); x.fill();
+    x.fillRect(0, -26, 4.5, 42);
+    x.beginPath(); x.moveTo(2, -27); x.quadraticCurveTo(20, -18, 17, 2); x.quadraticCurveTo(13, -9, 2, -11); x.fill();
+  });
+  at(Shape.Square, () => x.fillRect(-26, -26, 52, 52));
+  at(Shape.Bolt, () => {
+    x.beginPath();
+    for (const [a, b] of [[6, -29], [-14, 4], [-2, 4], [-8, 29], [14, -6], [2, -6]] as const) x.lineTo(a, b);
+    x.closePath(); x.fill();
+  });
+  at(Shape.Moon, () => {
+    x.beginPath(); x.arc(0, 0, 25, 0, 7); x.fill();
+    cut(() => { x.beginPath(); x.arc(12, -7, 21, 0, 7); x.fill(); });
+  });
+  at(Shape.Coin, () => {
+    x.globalAlpha = 0.72; x.beginPath(); x.arc(0, 0, 25, 0, 7); x.fill();
+    x.globalAlpha = 1; x.lineWidth = 5; x.beginPath(); x.arc(0, 0, 24, 0, 7); x.stroke();
+    x.fillRect(-3.5, -13, 7, 26);
+  });
+  at(Shape.Drop, () => { x.beginPath(); x.moveTo(0, -27); x.bezierCurveTo(6, -12, 18, -2, 18, 9); x.arc(0, 9, 18, 0, Math.PI); x.bezierCurveTo(-18, -2, -6, -12, 0, -27); x.fill(); });
+  at(Shape.Block, () => {
+    x.globalAlpha = 0.7; x.fillRect(-20, -20, 40, 40);
+    x.globalAlpha = 1; x.fillRect(-20, -20, 40, 11); x.fillRect(-20, -20, 9, 40);
+  });
+  at(Shape.Spirit, () => {
+    x.globalAlpha = 0.85;
+    x.beginPath(); x.moveTo(-18, 25); x.lineTo(-18, -5); x.arc(0, -5, 18, Math.PI, 0); x.lineTo(18, 25);
+    x.quadraticCurveTo(12, 12, 6, 23); x.quadraticCurveTo(0, 12, -6, 23); x.quadraticCurveTo(-12, 12, -18, 25); x.fill();
+    cut(() => { x.globalAlpha = 1; for (const e of [-7, 7]) { x.beginPath(); x.ellipse(e, -5, 3.5, 5, 0, 0, 7); x.fill(); } });
+  });
+  at(Shape.Glint, () => {
+    x.beginPath(); x.moveTo(0, -30);
+    x.quadraticCurveTo(3, -3, 30, 0); x.quadraticCurveTo(3, 3, 0, 30); x.quadraticCurveTo(-3, 3, -30, 0); x.quadraticCurveTo(-3, -3, 0, -30); x.fill();
+  });
   const t = new THREE.CanvasTexture(c);
   t.flipY = false;
   return t;
@@ -75,7 +130,7 @@ export interface Burst {
   world?: boolean;
 }
 
-const MAX = 1100;
+const MAX = 1800;
 
 /** One draw call for every particle in the game. */
 export class Particles {
@@ -98,13 +153,13 @@ export class Particles {
     this.mat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false,
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, premultipliedAlpha: true,
-      uniforms: { uMap: { value: atlas() }, uScale: { value: 600 } },
+      uniforms: { uMap: { value: atlas() }, uScale: { value: 600 }, uGlow: { value: 1 } },
       vertexShader: /* glsl */ `attribute vec4 aColor, aData; varying vec4 vC; varying vec4 vD; uniform float uScale;
         void main(){ vC = aColor; vD = aData; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aData.x > 0.0 ? aData.x * uScale / -mv.z : 0.0; gl_Position = projectionMatrix * mv; }`,
-      fragmentShader: /* glsl */ `uniform sampler2D uMap; varying vec4 vC; varying vec4 vD;
+      fragmentShader: /* glsl */ `uniform sampler2D uMap; uniform float uGlow; varying vec4 vC; varying vec4 vD;
         void main(){ vec2 q = gl_PointCoord - 0.5; float s = sin(vD.z), c = cos(vD.z); q = mat2(c, -s, s, c) * q; if (max(abs(q.x), abs(q.y)) > 0.5) discard;
-          vec2 cell = vec2(mod(vD.y, 4.0), floor(vD.y / 4.0)); float a = texture2D(uMap, (cell + q + 0.5) / vec2(4.0, 2.0)).a * vC.a; if (a < 0.01) discard;
-          gl_FragColor = vec4(vC.rgb * a, a * (1.0 - vD.w));
+          vec2 cell = vec2(mod(vD.y, 4.0), floor(vD.y / 4.0)); float a = texture2D(uMap, (cell + q + 0.5) / vec2(4.0, ${ROWS}.0)).a * vC.a; if (a < 0.01) discard;
+          gl_FragColor = vec4(vC.rgb * a, a * (1.0 - vD.w * uGlow));
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -113,6 +168,8 @@ export class Particles {
     this.points.frustumCulled = false;
     this.points.renderOrder = 5;
   }
+  /** Without the HDR pass, light added to a bright sky clips to white, so add less of it. */
+  setGlow(k: number) { this.mat.uniforms.uGlow!.value = k; }
   resize(pixels: number, tan: number) { this.mat.uniforms.uScale!.value = pixels / (2 * tan); }
 
   emit(b: Burst) {
@@ -132,7 +189,7 @@ export class Particles {
       const life = (b.life ?? 0.7) * (0.6 + Math.random() * 0.4);
       const size = (b.size ?? 0.2) * (0.6 + Math.random() * 0.8);
       const shape = b.shape ?? Shape.Dot;
-      const turns = shape === Shape.Feather || shape === Shape.Star;
+      const turns = TUMBLES.has(shape);
       this.d.set([size, shape, turns ? a : 0, b.add ?? 0], i * 4);
       this.s.set([life, life, size, b.grow ?? 0, b.gravity ?? 0, b.drag ?? 1.5, (turns ? (Math.random() - 0.5) * 8 : 0) + (b.world === false ? 1000 : 0)], i * 7);
     }

@@ -53,6 +53,9 @@ export function missionProgress(m: Mission, run: RunView | null): number {
 }
 export const missionMet = (m: Mission, run: RunView | null) => missionProgress(m, run) >= m.target;
 
+/** How far the finished run got, for the results card. One-run missions show that run's attempt. */
+export const missionReached = (m: Mission, run: RunView) => (template(m.id).kind === 'total' ? missionProgress(m, null) : missionProgress(m, run));
+
 /** After a run: keep running totals, forget one-run attempts that fell short. */
 export function settleMission(m: Mission, run: RunView): void {
   const t = template(m.id);

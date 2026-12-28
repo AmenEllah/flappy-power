@@ -1,1 +1,47 @@
-<!DOCTYPE html><html><body style="margin:0;background:#000"><canvas id="game" style="width:100vw;height:100vh;display:block"></canvas><script type="module" src="/src/demo.ts"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Flappy Power</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Fly through six 3D worlds, charge your power, and smash the pipes. Free, no sign-up, works offline." />
+  <meta name="theme-color" content="#2a8cf0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Flappy Power" />
+  <meta property="og:title" content="Flappy Power" />
+  <meta property="og:description" content="Fly through six 3D worlds, charge your power, and smash the pipes." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://flappy-power.vercel.app/" />
+  <meta property="og:image" content="https://flappy-power.vercel.app/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <!--source-only-->
+  <script>
+    // Only the unbuilt source contains this block. GitHub Pages serves that source, so it sends
+    // players on to the built game and brings their version 1 save along in the link.
+    if (/\.github\.io$|(^|\.)amenellah\.me$/.test(location.hostname)) {
+      var hash = location.hash;
+      try {
+        var old = {};
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (/^flappy-power-(save-v1|best|coins|diff|skin|muted)$/.test(k)) old[k] = localStorage.getItem(k);
+        }
+        if (!hash && Object.keys(old).length) hash = '#v1=' + encodeURIComponent(JSON.stringify(old));
+      } catch (e) {}
+      location.replace('https://flappy-power.vercel.app/' + hash);
+    }
+  </script>
+  <!--/source-only-->
+</head>
+<body>
+  <canvas id="game" aria-label="Flappy Power. Press Space to flap and Shift to dash."></canvas>
+  <div id="ui"></div>
+  <noscript>Flappy Power needs JavaScript to run.</noscript>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
